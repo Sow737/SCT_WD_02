@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stopwatch Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .time-display {
+            font-size: 3.5rem;
+            font-weight: 300;
+            color: #333;
+            margin: 30px 0;
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 100px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .start {
+            background: #28a745;
+            color: white;
+        }
+
+        .start.running {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .lap {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .reset {
+            background: #dc3545;
+            color: white;
+        }
+
+        .lap-section {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .lap-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 400;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+
+        .lap-times {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .no-laps {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 20px;
+        }
+
+        .lap-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #f1f3f4;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .lap-item:last-child {
+            border-bottom: none;
+        }
+
+        .lap-number {
+            font-weight: 600;
+            color: #333;
+            min-width: 30px;
+        }
+
+        .lap-time {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #28a745;
+        }
+
+        .lap-difference {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .lap-item:nth-child(odd) {
+            background: #f8f9fa;
+        }
+
+        .lap-item:first-child {
+            background: #e8f5e8;
+            border-left: 3px solid #28a745;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .lap-times::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .lap-times::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .lap-times::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .lap-times::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            .time-display {
+                font-size: 2.5rem;
+                padding: 15px;
+            }
+            .btn {
+                padding: 10px 20px;
+                min-width: 80px;
+                font-size: 0.9rem;
+            }
+            .controls {
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .time-display {
+                font-size: 2rem;
+            }
+            header h1 {
+                font-size: 2rem;
+            }
+            .btn {
+                padding: 8px 15px;
+                min-width: 70px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Stopwatch</h1>
+            <p>Track your time with precision</p>
+        </header>
+
+        <main>
+            <div class="stopwatch-container">
+                <div class="time-display">
+                    <span id="hours">00</span>:
+                    <span id="minutes">00</span>:
+                    <span id="seconds">00</span>.
+                    <span id="milliseconds">00</span>
+                </div>
+
+                <div class="controls">
+                    <button id="startPauseBtn" class="btn start">Start</button>
+                    <button id="lapBtn" class="btn lap" disabled>Lap</button>
+                    <button id="resetBtn" class="btn reset">Reset</button>
+                </div>
+
+                <div class="lap-section">
+                    <h3>Lap Times</h3>
+                    <div id="lapTimes" class="lap-times">
+                        <div class="no-laps">No lap times recorded yet</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        class Stopwatch {
+            constructor() {
+                this.isRunning = false;
+                this.startTime = 0;
+                this.elapsedTime = 0;
+                this.lapTimes = [];
+                this.lastLapTime = 0;
+                this.animationFrame = null;
+                
+                this.initializeElements();
+                this.attachEventListeners();
+            }
+
+            initializeElements() {
+                this.hoursElement = document.getElementById('hours');
+                this.minutesElement = document.getElementById('minutes');
+                this.secondsElement = document.getElementById('seconds');
+                this.millisecondsElement = document.getElementById('milliseconds');
+                this.startPauseBtn = document.getElementById('startPauseBtn');
+                this.lapBtn = document.getElementById('lapBtn');
+                this.resetBtn = document.getElementById('resetBtn');
+                this.lapTimesElement = document.getElementById('lapTimes');
+            }
+
+            attachEventListeners() {
+                this.startPauseBtn.addEventListener('click', () => this.toggleStartPause());
+                this.lapBtn.addEventListener('click', () => this.recordLap());
+                this.resetBtn.addEventListener('click', () => this.reset());
+            }
+
+            toggleStartPause() {
+                if (this.isRunning) {
+                    this.pause();
+                } else {
+                    this.start();
+                }
+            }
+
+            start() {
+                if (!this.isRunning) {
+                    this.isRunning = true;
+                    this.startTime = Date.now() - this.elapsedTime;
+                    this.startPauseBtn.textContent = 'Pause';
+                    this.startPauseBtn.classList.add('running');
+                    this.lapBtn.disabled = false;
+                    this.update();
+                }
+            }
+
+            pause() {
+                if (this.isRunning) {
+                    this.isRunning = false;
+                    this.elapsedTime = Date.now() - this.startTime;
+                    this.startPauseBtn.textContent = 'Resume';
+                    this.startPauseBtn.classList.remove('running');
+                    this.lapBtn.disabled = true;
+                    cancelAnimationFrame(this.animationFrame);
+                }
+            }
+
+            reset() {
+                this.isRunning = false;
+                this.elapsedTime = 0;
+                this.lapTimes = [];
+                this.lastLapTime = 0;
+                this.startPauseBtn.textContent = 'Start';
+                this.startPauseBtn.classList.remove('running');
+                this.lapBtn.disabled = true;
+                cancelAnimationFrame(this.animationFrame);
+                
+                this.updateDisplay(0, 0, 0, 0);
+                this.updateLapTimes();
+            }
+
+            recordLap() {
+                if (this.isRunning) {
+                    const currentTime = Date.now() - this.startTime;
+                    const lapTime = currentTime - this.lastLapTime;
+                    this.lapTimes.unshift({
+                        lapNumber: this.lapTimes.length + 1,
+                        totalTime: currentTime,
+                        lapTime: lapTime
+                    });
+                    this.lastLapTime = currentTime;
+                    this.updateLapTimes();
+                }
+            }
+
+            update() {
+                if (this.isRunning) {
+                    this.animationFrame = requestAnimationFrame(() => this.update());
+                    const currentTime = Date.now() - this.startTime;
+                    this.elapsedTime = currentTime;
+                    this.updateDisplayFromTime(currentTime);
+                }
+            }
+
+            updateDisplayFromTime(time) {
+                const hours = Math.floor(time / 3600000);
+                const minutes = Math.floor((time % 3600000) / 60000);
+                const seconds = Math.floor((time % 60000) / 1000);
+                const milliseconds = Math.floor((time % 1000) / 10);
+                
+                this.updateDisplay(hours, minutes, seconds, milliseconds);
+            }
+
+            updateDisplay(hours, minutes, seconds, milliseconds) {
+                this.hoursElement.textContent = hours.toString().padStart(2, '0');
+                this.minutesElement.textContent = minutes.toString().padStart(2, '0');
+                this.secondsElement.textContent = seconds.toString().padStart(2, '0');
+                this.millisecondsElement.textContent = milliseconds.toString().padStart(2, '0');
+            }
+
+            updateLapTimes() {
+                if (this.lapTimes.length === 0) {
+                    this.lapTimesElement.innerHTML = '<div class="no-laps">No lap times recorded yet</div>';
+                    return;
+                }
+
+                const lapsHTML = this.lapTimes.map(lap => {
+                    const totalTimeFormatted = this.formatTime(lap.totalTime);
+                    const lapTimeFormatted = this.formatTime(lap.lapTime);
+                    
+                    return `
+                        <div class="lap-item">
+                            <span class="lap-number">Lap ${lap.lapNumber}</span>
+                            <span class="lap-time">${totalTimeFormatted}</span>
+                            <span class="lap-difference">+${lapTimeFormatted}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                this.lapTimesElement.innerHTML = lapsHTML;
+            }
+
+            formatTime(time) {
+                const hours = Math.floor(time / 3600000);
+                const minutes = Math.floor((time % 3600000) / 60000);
+                const seconds = Math.floor((time % 60000) / 1000);
+                const milliseconds = Math.floor((time % 1000) / 10);
+
+                if (hours > 0) {
+                    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(2, '0')}`;
+                } else {
+                    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(2, '0')}`;
+                }
+            }
+        }
+
+        document.addEventListener('keydown', (event) => {
+            const stopwatch = window.stopwatch;
+            
+            switch(event.code) {
+                case 'Space':
+                    event.preventDefault();
+                    stopwatch.toggleStartPause();
+                    break;
+                case 'KeyL':
+                    if (!event.ctrlKey && !event.metaKey) {
+                        event.preventDefault();
+                        stopwatch.recordLap();
+                    }
+                    break;
+                case 'KeyR':
+                    event.preventDefault();
+                    stopwatch.reset();
+                    break;
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            window.stopwatch = new Stopwatch();
+        });
+    </script>
+</body>
+</html>
